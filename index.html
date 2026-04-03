@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SELL STARS | بيع نجوم تليجرام</title>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js?56"></script>
+    <!-- Font Awesome Icons (للأيقونات المساعدة فقط) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--tg-theme-bg-color, #0a0f1c);
+            color: var(--tg-theme-text-color, #ffffff);
+            transition: all 0.2s ease;
+            line-height: 1.5;
+            padding: 0 16px 32px 16px;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        :root {
+            --tg-bg: var(--tg-theme-bg-color, #0a0f1c);
+            --tg-text: var(--tg-theme-text-color, #ffffff);
+            --tg-hint: var(--tg-theme-hint-color, #8e8e93);
+            --tg-link: var(--tg-theme-link-color, #007aff);
+            --tg-button: var(--tg-theme-button-color, #ff9f0a);
+            --tg-button-text: var(--tg-theme-button-text-color, #ffffff);
+            --tg-secondary-bg: rgba(255,255,255,0.08);
+            --card-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            --animation-speed: 0.3s;
+        }
+
+        /* ---------- خلفية بنجوم تليجرام الخماسية المتحركة ---------- */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        /* نجم خماسي SVG متحرك */
+        .star-bg-svg {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            opacity: 0;
+            animation: floatStarRandom 8s infinite ease-in-out;
+            filter: drop-shadow(0 0 4px rgba(255,200,0,0.8));
+        }
+        @keyframes floatStarRandom {
+            0% {
+                transform: translateY(0px) rotate(0deg) scale(0.2);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(-150px) rotate(45deg) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* نجوم متلألئة صغيرة (نقاط خلفية) */
+        .twinkling {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .twinkling span {
+            position: absolute;
+            background-color: rgba(255,215,0,0.7);
+            border-radius: 50%;
+            width: 2px;
+            height: 2px;
+            opacity: 0.6;
+            animation: twinkle 3s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(1);}
+            100% { opacity: 1; transform: scale(1.5);}
+        }
+
+        /* كرة ضوئية خلفية */
+        .gradient-orb {
+            position: fixed;
+            top: -20%;
+            right: -20%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(0,122,255,0.2), rgba(0,0,0,0));
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+            z-index: 0;
+            animation: orbMove 20s infinite alternate;
+        }
+        @keyframes orbMove {
+            0% { transform: translate(0,0) scale(1);}
+            100% { transform: translate(10%,10%) scale(1.2);}
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            animation: fadeSlideUp 0.6s ease-out;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 24px 0 16px 0;
+        }
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff9f0a, #ff5e00);
+            border-radius: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            box-shadow: 0 12px 25px -8px rgba(255,159,10,0.5);
+            animation: pulseGlow 2s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        .logo::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 70%);
+            animation: shineRotate 4s infinite linear;
+        }
+        @keyframes shineRotate {
+            0% { transform: rotate(0deg) translate(-10%, -10%);}
+            100% { transform: rotate(360deg) translate(-10%, -10%);}
+        }
+        .logo svg {
+            width: 44px;
+            height: 44px;
+            fill: white;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff9f0a, #ffd966);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .header p {
+            color: var(--tg-hint);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        /* Cards with glassmorphism */
+        .card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 32px rgba(0,0,0,0.2);
+            border-color: rgba(255,159,10,0.5);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-right: 3px solid var(--tg-button);
+            padding-right: 12px;
+        }
+        .card-title i {
+            color: var(--tg-button);
+            font-size: 20px;
+        }
+
+        /* Price grid */
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .price-item {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 12px 8px;
+            text-align: center;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .price-item:hover {
+            transform: scale(1.05);
+            border-color: #ff9f0a;
+        }
+        .price-stars {
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        /* نجمة تليجرام متحركة بجانب العدد */
+        .telegram-star-icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            animation: starPulse 1.2s ease-in-out infinite;
+        }
+        @keyframes starPulse {
+            0% { transform: scale(1); opacity: 0.8; filter: drop-shadow(0 0 2px gold);}
+            50% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 6px #ffb347);}
+            100% { transform: scale(1); opacity: 0.8; filter: drop-shadow(0 0 2px gold);}
+        }
+        .price-usd {
+            font-size: 14px;
+            color: var(--tg-hint);
+            margin-top: 4px;
+        }
+        .price-badge {
+            background: var(--tg-button);
+            color: white;
+            border-radius: 30px;
+            padding: 2px 8px;
+            font-size: 11px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 16px 8px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--tg-button);
+        }
+        .stat-label {
+            font-size: 13px;
+            color: var(--tg-hint);
+        }
+
+        /* Features list */
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--tg-button);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .feature-text h4 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .feature-text p {
+            font-size: 13px;
+            color: var(--tg-hint);
+        }
+
+        /* Buttons */
+        .tg-button {
+            display: inline-block;
+            background: var(--tg-button);
+            color: var(--tg-button-text);
+            border: none;
+            border-radius: 60px;
+            padding: 14px 24px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            width: 100%;
+            text-align: center;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .tg-button:hover {
+            opacity: 0.9;
+            transform: scale(0.98);
+        }
+        .tg-button-outline {
+            background: transparent;
+            border: 1px solid var(--tg-button);
+            color: var(--tg-button);
+        }
+
+        /* Language switcher */
+        .lang-switch {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .lang-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--tg-text);
+        }
+        .lang-btn.active {
+            background: var(--tg-button);
+            color: white;
+        }
+
+        /* Floating Action Button (Telegram channel) */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: #0088cc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,136,204,0.4);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: none;
+            color: white;
+            font-size: 28px;
+        }
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0,136,204,0.6);
+        }
+        .fab:active {
+            transform: scale(0.95);
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--tg-hint);
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0 12px 24px 12px;
+            }
+            .price-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .fab {
+                bottom: 20px;
+                right: 20px;
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+        }
+
+        /* ripple effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.6);
+            transform: scale(0);
+            animation: rippleAnim 0.5s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- خلفية نجوم تليجرام الخماسية المتحركة -->
+    <div class="stars-bg" id="starsBg"></div>
+    <div class="twinkling" id="twinklingStars"></div>
+    <div class="gradient-orb"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <!-- SVG نجمة تليجرام خماسية -->
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2Z" fill="white" stroke="none"/>
+                </svg>
+            </div>
+            <h1>SELL STARS</h1>
+            <p>أسرع وأرخص طريقة لشراء نجوم تليجرام ✨</p>
+        </div>
+
+        <!-- Language switcher -->
+        <div class="lang-switch">
+            <button class="lang-btn active" data-lang="ar">🇸🇦 العربية</button>
+            <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+        </div>
+
+        <!-- User info card -->
+        <div class="card" id="userCard" style="display: none;">
+            <div class="card-title">
+                <i class="fas fa-wallet"></i>
+                <span data-i18n="wallet_title">محفظتي</span>
+            </div>
+            <div id="userInfo">
+                <p><strong data-i18n="balance">الرصيد:</strong> <span id="balanceValue">0.00</span> $</p>
+                <p><strong data-i18n="locked">معلق:</strong> <span id="lockedValue">0.00</span> $</p>
+                <button id="openBotWalletBtn" class="tg-button tg-button-outline" data-i18n="open_wallet">📱 فتح المحفظة في البوت</button>
+            </div>
+        </div>
+
+        <!-- Price list -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-tags"></i>
+                <span data-i18n="prices_title">أسعار النجوم</span>
+            </div>
+            <div class="price-grid" id="priceGrid"></div>
+            <div class="note" style="font-size:12px; color:var(--tg-hint); margin-top:12px;" data-i18n="price_note">* السعر لكل نجمة: 0.016 دولار (أقل من السعر الرسمي)</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-chart-line"></i>
+                <span data-i18n="stats_title">إحصائيات البوت</span>
+            </div>
+            <div class="stats-row">
+                <div class="stat-box"><div class="stat-number" id="statUsers">0</div><div class="stat-label" data-i18n="stat_users">مستخدم</div></div>
+                <div class="stat-box"><div class="stat-number" id="statOrders">0</div><div class="stat-label" data-i18n="stat_orders">طلب</div></div>
+                <div class="stat-box"><div class="stat-number" id="statCompleted">0</div><div class="stat-label" data-i18n="stat_completed">مكتمل</div></div>
+            </div>
+            <div class="stats-row" style="margin-top: 10px;">
+                <div class="stat-box"><div class="stat-number" id="statRevenue">0</div><div class="stat-label" data-i18n="stat_revenue">إجمالي الإيراد $</div></div>
+            </div>
+            <button id="refreshStatsBtn" class="tg-button tg-button-outline" style="margin-top: 16px;" data-i18n="refresh_stats">🔄 تحديث الإحصائيات</button>
+        </div>
+
+        <!-- Features -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-gem"></i>
+                <span data-i18n="features_title">ما يميزنا</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                <div class="feature-text"><h4 data-i18n="feature1_title">شحن فوري</h4><p data-i18n="feature1_desc">بعد الدفع مباشرة، وصول النجوم في أقل من دقيقة</p></div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="fas fa-coins"></i></div>
+                <div class="feature-text"><h4 data-i18n="feature2_title">أسعار تنافسية</h4><p data-i18n="feature2_desc">أقل من السعر الرسمي بنسبة تصل إلى 30%</p></div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="fab fa-binance"></i></div>
+                <div class="feature-text"><h4 data-i18n="feature3_title">دفع آلي</h4><p data-i18n="feature3_desc">Binance Pay, USDT, وتحويلات يدوية</p></div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <div class="feature-text"><h4 data-i18n="feature4_title">آمن وموثوق</h4><p data-i18n="feature4_desc">نظام حماية وتشفير كامل</p></div>
+            </div>
+        </div>
+
+        <!-- Call to action button -->
+        <button id="openBotBtn" class="tg-button ripple-btn" data-i18n="open_bot">🚀 افتح البوت وابدأ الشراء</button>
+
+        <div class="footer">
+            <span data-i18n="footer_text">© 2025 SELL STARS | بيع نجوم تليجرام بثقة</span>
+        </div>
+    </div>
+
+    <!-- Floating Action Button for Telegram Channel -->
+    <button class="fab" id="channelFab">
+        <i class="fab fa-telegram-plane"></i>
+    </button>
+
+    <script>
+        // ---------------------- تعريف SVG للنجمة الخماسية (تليجرام) ----------------------
+        const starSVG = `<svg class="telegram-star-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2Z" fill="#FFD966" stroke="#FFA500" stroke-width="0.5"/>
+                         </svg>`;
+
+        // ---------------------- Telegram Web App Init ----------------------
+        const tg = window.Telegram?.WebApp;
+
+        if (tg) {
+            tg.expand();
+            tg.enableClosingConfirmation();
+            tg.ready();
+        }
+        document.body.style.backgroundColor = 'var(--tg-bg)';
+
+        // ---------- إنشاء نجوم الخلفية (SVG خماسية متحركة) ----------
+        function generateStars() {
+            const starsContainer = document.getElementById('starsBg');
+            for (let i = 0; i < 45; i++) {
+                const starWrapper = document.createElement('div');
+                starWrapper.classList.add('star-bg-svg');
+                const size = Math.random() * 20 + 12; // حجم بين 12 و 32px
+                starWrapper.style.width = `${size}px`;
+                starWrapper.style.height = `${size}px`;
+                starWrapper.style.left = `${Math.random() * 100}%`;
+                starWrapper.style.top = `${Math.random() * 100}%`;
+                starWrapper.style.animationDelay = `${Math.random() * 8}s`;
+                starWrapper.style.animationDuration = `${Math.random() * 6 + 5}s`;
+                // إضافة SVG داخله
+                starWrapper.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%">
+                                            <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2Z" fill="#FFD966" stroke="#FFA500" stroke-width="0.8"/>
+                                         </svg>`;
+                starsContainer.appendChild(starWrapper);
+            }
+        }
+        function generateTwinkling() {
+            const twinkleContainer = document.getElementById('twinklingStars');
+            for (let i = 0; i < 100; i++) {
+                const span = document.createElement('span');
+                const w = Math.random() * 3 + 1;
+                span.style.width = `${w}px`;
+                span.style.height = `${w}px`;
+                span.style.left = `${Math.random() * 100}%`;
+                span.style.top = `${Math.random() * 100}%`;
+                span.style.animationDelay = `${Math.random() * 5}s`;
+                span.style.animationDuration = `${Math.random() * 3 + 1}s`;
+                twinkleContainer.appendChild(span);
+            }
+        }
+        generateStars();
+        generateTwinkling();
+
+        // Ripple effect helper
+        function addRipple(button) {
+            button.addEventListener('click', function(e) {
+                const rect = button.getBoundingClientRect();
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = `${size}px`;
+                ripple.style.left = `${e.clientX - rect.left - size/2}px`;
+                ripple.style.top = `${e.clientY - rect.top - size/2}px`;
+                button.style.position = 'relative';
+                button.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 500);
+            });
+        }
+
+        // ---------------------- Internationalization ----------------------
+        const translations = {
+            ar: {
+                wallet_title: "محفظتي",
+                balance: "الرصيد:",
+                locked: "معلق:",
+                open_wallet: "📱 فتح المحفظة في البوت",
+                prices_title: "أسعار النجوم",
+                price_note: "* السعر لكل نجمة: 0.016 دولار (أقل من السعر الرسمي)",
+                stats_title: "إحصائيات البوت",
+                stat_users: "مستخدم",
+                stat_orders: "طلب",
+                stat_completed: "مكتمل",
+                stat_revenue: "إجمالي الإيراد $",
+                refresh_stats: "🔄 تحديث الإحصائيات",
+                features_title: "ما يميزنا",
+                feature1_title: "شحن فوري",
+                feature1_desc: "بعد الدفع مباشرة، وصول النجوم في أقل من دقيقة",
+                feature2_title: "أسعار تنافسية",
+                feature2_desc: "أقل من السعر الرسمي بنسبة تصل إلى 30%",
+                feature3_title: "دفع آلي",
+                feature3_desc: "Binance Pay, USDT, وتحويلات يدوية",
+                feature4_title: "آمن وموثوق",
+                feature4_desc: "نظام حماية وتشفير كامل",
+                open_bot: "🚀 افتح البوت وابدأ الشراء",
+                footer_text: "© 2025 SELL STARS | بيع نجوم تليجرام بثقة"
+            },
+            en: {
+                wallet_title: "My Wallet",
+                balance: "Balance:",
+                locked: "Locked:",
+                open_wallet: "📱 Open wallet in bot",
+                prices_title: "Star Prices",
+                price_note: "* Price per star: $0.016 (less than official)",
+                stats_title: "Bot Statistics",
+                stat_users: "Users",
+                stat_orders: "Orders",
+                stat_completed: "Completed",
+                stat_revenue: "Total Revenue $",
+                refresh_stats: "🔄 Refresh Stats",
+                features_title: "Why Choose Us",
+                feature1_title: "Instant Delivery",
+                feature1_desc: "Stars arrive in less than a minute after payment",
+                feature2_title: "Competitive Prices",
+                feature2_desc: "Up to 30% cheaper than official",
+                feature3_title: "Auto Payment",
+                feature3_desc: "Binance Pay, USDT, and manual transfers",
+                feature4_title: "Secure & Reliable",
+                feature4_desc: "Full encryption and protection",
+                open_bot: "🚀 Open bot & start buying",
+                footer_text: "© 2025 SELL STARS | Trusted Telegram Stars"
+            }
+        };
+
+        let currentLang = 'ar';
+        function applyLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = translations[lang][key];
+                    else el.innerText = translations[lang][key];
+                }
+            });
+            document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.getAttribute('data-lang') === lang) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang')));
+        });
+
+        // ---------------------- Data Functions ----------------------
+        async function fetchUserInfo() {
+            try {
+                const initDataUnsafe = tg.initDataUnsafe;
+                if (initDataUnsafe && initDataUnsafe.user) {
+                    document.getElementById('userCard').style.display = 'block';
+                    document.getElementById('balanceValue').innerText = '0.00';
+                    document.getElementById('lockedValue').innerText = '0.00';
+                } else {
+                    document.getElementById('userCard').style.display = 'none';
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function fetchStats() {
+            const stats = { users: 1847, orders: 5120, completed: 4892, revenue: 9850.75 };
+            document.getElementById('statUsers').innerText = stats.users;
+            document.getElementById('statOrders').innerText = stats.orders;
+            document.getElementById('statCompleted').innerText = stats.completed;
+            document.getElementById('statRevenue').innerText = stats.revenue.toFixed(2);
+        }
+
+        function updatePrices() {
+            const pricePerStar = 0.016;
+            const starsList = [50, 100, 250, 500, 1000, 2500];
+            const priceGrid = document.getElementById('priceGrid');
+            priceGrid.innerHTML = '';
+            starsList.forEach(stars => {
+                const total = (stars * pricePerStar).toFixed(2);
+                const div = document.createElement('div');
+                div.className = 'price-item';
+                // استخدام نجمة SVG متحركة بدلاً من الإيموجي
+                div.innerHTML = `
+                    <div class="price-stars">
+                        ${stars} ${starSVG}
+                    </div>
+                    <div class="price-usd">$${total}</div>
+                    ${stars === 50 ? '<div class="price-badge">شائع</div>' : ''}
+                `;
+                priceGrid.appendChild(div);
+            });
+        }
+
+        // ---------------------- Bot & Channel Actions ----------------------
+        function openBot() {
+            tg.openTelegramLink('https://t.me/SELL_STARS7_BOT');
+            tg.close();
+        }
+
+        function openWalletInBot() {
+            tg.sendData(JSON.stringify({ action: 'open_wallet' }));
+            tg.close();
+        }
+
+        function openChannel() {
+            tg.openTelegramLink('https://t.me/sell_starsTOP');
+        }
+
+        // Attach events
+        document.getElementById('openBotBtn').addEventListener('click', openBot);
+        const walletBtn = document.getElementById('openBotWalletBtn');
+        if (walletBtn) walletBtn.addEventListener('click', openWalletInBot);
+        document.getElementById('refreshStatsBtn').addEventListener('click', () => {
+            fetchStats();
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        });
+        document.getElementById('channelFab').addEventListener('click', openChannel);
+
+        document.querySelectorAll('.tg-button, .fab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            });
+            addRipple(btn);
+        });
+
+        updatePrices();
+        fetchStats();
+        fetchUserInfo();
+        applyLanguage('ar');
+        tg.ready();
+    </script>
+</body>
+</html>
